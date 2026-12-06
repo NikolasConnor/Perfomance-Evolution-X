@@ -1,0 +1,6 @@
+id=nexura_performance
+name=Nexura Performance
+version=1.5
+versionCode=6
+author=Nexura
+description=Conservative diagnostics for memory, ZRAM, battery and thermal state
