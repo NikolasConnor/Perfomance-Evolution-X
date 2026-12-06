@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate module files
+      - name: Validate module scripts
         run: |
           test -s module/module.prop
           test -s module/service.sh
@@ -19,6 +19,8 @@ jobs:
           sh -n module/service.sh
           sh -n module/uninstall.sh
           sh -n module/META-INF/com/google/android/update-binary
+          grep -q 'animation-scales.backup' module/service.sh
+          grep -q 'settings put global' module/service.sh
       - name: Package Magisk module
         run: |
           chmod 0755 module/service.sh module/uninstall.sh module/META-INF/com/google/android/update-binary
@@ -26,6 +28,7 @@ jobs:
           cd module
           zip -r ../dist/Nexura-Performance-1.5.zip .
           cd ..
+          unzip -t dist/Nexura-Performance-1.5.zip
           unzip -l dist/Nexura-Performance-1.5.zip
       - uses: actions/upload-artifact@v4
         with:
