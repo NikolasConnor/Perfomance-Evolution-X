@@ -1,0 +1,34 @@
+name: Build Nexura Performance
+on:
+  push:
+    branches: [main, 'feature/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate module files
+        run: |
+          test -s module/module.prop
+          test -s module/service.sh
+          grep -q '^#MAGISK$' module/META-INF/com/google/android/updater-script
+          grep -q 'install_module' module/META-INF/com/google/android/update-binary
+          sh -n module/service.sh
+          sh -n module/uninstall.sh
+          sh -n module/META-INF/com/google/android/update-binary
+      - name: Package Magisk module
+        run: |
+          chmod 0755 module/service.sh module/uninstall.sh module/META-INF/com/google/android/update-binary
+          mkdir -p dist
+          cd module
+          zip -r ../dist/Nexura-Performance-1.5.zip .
+          cd ..
+          unzip -l dist/Nexura-Performance-1.5.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nexura-Performance-1.5
+          path: dist/Nexura-Performance-1.5.zip
+          if-no-files-found: error
